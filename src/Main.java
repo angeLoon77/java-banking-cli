@@ -1,4 +1,6 @@
+import java.time.format.DateTimeFormatter;
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 public class Main {
@@ -68,9 +70,13 @@ public class Main {
                     }
                     case "3" -> IO.println("Your balance is: " + "$" + paymentService.getBalance(loggedUser.userEmail()));
                     case "4" -> {
+                        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
                         List<Transactions> statement = paymentService.getStatement(loggedUser.userEmail());
                         for (Transactions tx : statement) {
-                            IO.println(tx);
+                            IO.println("[%s] %-8s | $ %s".formatted(tx.timestamp().format(fmt),
+                                    tx.type(),
+                                    tx.amount()
+                            ));
                         }
                     }
                     case "0" -> loggedUser = null;
