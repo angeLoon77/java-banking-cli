@@ -9,9 +9,9 @@ public class AuthService {
         this.accountRepository = accountRepository;
     }
 
-    public boolean register(String email, String password) {
+    public void register(String email, String password) {
         if (userRepository.existsByEmail(email)) {
-            return false;
+            throw new Exceptions.EmailAlreadyExists("Email is already being used");
         }
         User newUser = new User(email, password);
         userRepository.save(newUser);
@@ -20,7 +20,6 @@ public class AuthService {
         Account newAccount = new Account(accountNumber, email);
         accountRepository.save(newAccount);
 
-        return true;
     }
 
     public User login(String email, String password) {

@@ -11,14 +11,14 @@ public class PaymentService {
         this.accountRepository = accountRepository;
     }
 
-    public boolean deposit(String userEmail, BigDecimal amount) {
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            return false;
+    public void deposit(String userEmail, BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new Exceptions.InvalidAmount("The Deposit amount must be greater than 0");
         }
 
         Account account = accountRepository.findUserByEmail(userEmail);
         if (account == null) {
-            return false;
+            throw new Exceptions.AccountNotFound("Account not found");
         }
 
         account.deposit(amount);
@@ -31,19 +31,20 @@ public class PaymentService {
         );
         transactionRepository.save(tx);
 
-        return true;
     }
 
-    public boolean withdraw(String userEmail, BigDecimal amount) {
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            return false;
+    public void withdraw(String userEmail, BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new Exceptions.InvalidAmount("Withdrawal amount must be greater than 0");
         }
         Account account = accountRepository.findUserByEmail(userEmail);
-
-        if (account == null || account.getBalance().compareTo(amount) < 0) {
-            return false;
+        if (account == null) {
+            throw new Exceptions.AccountNotFound("Account not found");
         }
 
+        if (account.getBalance().compareTo(amount) < 0){
+            throw new Exceptions.InsufficientFunds("Insufficient funds");
+        }
         account.withdraw(amount);
 
         Transactions tx = new Transactions(
@@ -53,8 +54,6 @@ public class PaymentService {
                 LocalDateTime.now()
         );
         transactionRepository.save(tx);
-
-        return true;
     }
 
     public BigDecimal getBalance(String userEmail) {
