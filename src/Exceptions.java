@@ -23,4 +23,16 @@ public class Exceptions {
             super (message);
         }
     }
+
+    public static class InvalidTransfer extends RuntimeException{
+        public InvalidTransfer(String message){
+            super (message);
+        }
+    }
+
+    public static class SelfTransfer extends RuntimeException{
+        public SelfTransfer(String message){
+            super (message);
+        }
+    }
 }

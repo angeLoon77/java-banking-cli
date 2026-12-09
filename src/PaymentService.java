@@ -42,7 +42,7 @@ public class PaymentService {
             throw new Exceptions.AccountNotFound("Account not found");
         }
 
-        if (account.getBalance().compareTo(amount) < 0){
+        if (account.getBalance().compareTo(amount) < 0) {
             throw new Exceptions.InsufficientFunds("Insufficient funds");
         }
         account.withdraw(amount);
@@ -56,6 +56,52 @@ public class PaymentService {
         transactionRepository.save(tx);
     }
 
+    public void transfer(String fromUserEmail, String toAccountNumber, BigDecimal amount){
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0){
+            throw new Exceptions.InvalidAmount("Invalid Amount, Please try again!");
+        }
+
+        Account fromAccount = accountRepository.findUserByEmail(fromUserEmail);
+        Account toAccount = accountRepository.findAccountNumber(toAccountNumber);
+
+        if (fromAccount == null){
+            throw new Exceptions.AccountNotFound("Account not found");
+        }
+
+        if (toAccount == null){
+            throw new Exceptions.AccountNotFound("Account not Found");
+        }
+
+        if (fromAccount.getAccountNumber().equalsIgnoreCase(toAccount.getAccountNumber())){
+            throw new Exceptions.SelfTransfer("You can't transfer for your account");
+        }
+
+        if (fromAccount.getBalance().compareTo(amount) < 0 ){
+            throw new Exceptions.InsufficientFunds("Insufficient Funds");
+        }
+
+        fromAccount.withdraw(amount);
+        toAccount.deposit(amount);
+
+        Transactions txOut = new Transactions(
+                fromAccount.getAccountNumber(),
+                Transactions.TransactionType.TRANSFER_OUT,
+                amount,
+                LocalDateTime.now()
+        );
+        transactionRepository.save(txOut);
+
+        Transactions txIn = new Transactions(
+                toAccount.getAccountNumber(),
+                Transactions.TransactionType.TRANSFER_IN,
+                amount,
+                LocalDateTime.now()
+        );
+
+        transactionRepository.save(txIn);
+    }
+
     public BigDecimal getBalance(String userEmail) {
         Account account = accountRepository.findUserByEmail(userEmail);
 
@@ -63,6 +109,14 @@ public class PaymentService {
             return BigDecimal.ZERO;
         }
         return account.getBalance();
+    }
+
+    public String getAccountNumber(String userEmail) {
+        Account account = accountRepository.findUserByEmail(userEmail);
+        if (account == null) {
+            throw new Exceptions.AccountNotFound("Account not found");
+        }
+        return account.getAccountNumber();
     }
 
     public List<Transactions> getStatement(String userEmail) {
@@ -73,4 +127,5 @@ public class PaymentService {
         }
         return transactionRepository.findAccountNumber(account.getAccountNumber());
     }
+
 }

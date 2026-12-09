@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 public record Transactions(String accountNumber, TransactionType type, BigDecimal amount, LocalDateTime timestamp){
     public enum TransactionType{
         DEPOSIT,
-        WITHDRAW
+        WITHDRAW,
+        TRANSFER_IN,
+        TRANSFER_OUT
     }
 }
